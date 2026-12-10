@@ -193,25 +193,25 @@ export function AIFloatingWidget({ decks, activeDeckId, onImported }: AIFloating
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition"
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-5 py-3.5 rounded-full bg-[#1A73E8] hover:bg-[#1765CC] text-white font-medium shadow-lg hover:shadow-xl transition"
         >
-          <Sparkles className="w-5 h-5 text-amber-300" />
+          <Sparkles className="w-5 h-5" />
           <span>AI 制卡助手</span>
         </button>
       )}
 
       {/* Floating Interactive Drawer/Modal */}
       {open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-3 md:p-6">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-3 md:p-6">
+          <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-6xl h-[88vh] flex flex-col overflow-hidden border border-slate-200">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50/80 to-violet-50/80">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFD]">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-indigo-600 text-white">
+                <div className="p-2.5 rounded-2xl bg-[#E8F0FE] text-[#1A73E8]">
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900">MemFlow AI 智能制卡工作台</h3>
+                  <h3 className="font-semibold text-slate-900">MemFlow AI 智能制卡工作台</h3>
                   <p className="text-xs text-slate-500">
                     由 ZPure Agent 驱动 · 粘贴文本或描述需求，多轮微调后勾选导入卡组
                   </p>

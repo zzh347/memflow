@@ -7,7 +7,6 @@ import type { DeckNode, QueueResponse } from '../types';
 interface StudySessionModalProps {
   deck: DeckNode;
   mode: 'study' | 'review';
-  includeChildren: boolean;
   onClose: () => void;
   onFinished: () => void;
 }
@@ -15,7 +14,6 @@ interface StudySessionModalProps {
 export function StudySessionModal({
   deck,
   mode,
-  includeChildren,
   onClose,
   onFinished,
 }: StudySessionModalProps) {
@@ -32,8 +30,8 @@ export function StudySessionModal({
       try {
         const res =
           mode === 'study'
-            ? await api.getStudyQueue(deck.id, { include_children: includeChildren, ...opts })
-            : await api.getReviewQueue(deck.id, { include_children: includeChildren, ...opts });
+            ? await api.getStudyQueue(deck.id, opts)
+            : await api.getReviewQueue(deck.id, opts);
         setQueue(res);
         setIndex(0);
         setRevealed(false);
@@ -41,7 +39,7 @@ export function StudySessionModal({
         setLoading(false);
       }
     },
-    [deck.id, mode, includeChildren]
+    [deck.id, mode]
   );
 
   useEffect(() => {
@@ -66,7 +64,6 @@ export function StudySessionModal({
     [currentCard, submitting]
   );
 
-  // Keyboard shortcuts: Space to flip, 1-9 to select interval
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!currentCard || loading) return;
@@ -88,22 +85,22 @@ export function StudySessionModal({
   const isDone = !loading && (!queue || index >= queue.cards.length);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 md:p-6">
+      <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-4xl h-[82vh] min-h-[540px] flex flex-col overflow-hidden border border-slate-200">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-          <div className="flex items-center gap-2.5">
+        <div className="px-8 py-5 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFD]">
+          <div className="flex items-center gap-3">
             <span
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                mode === 'study' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+              className={`px-3 py-1 rounded-full text-xs font-medium ${
+                mode === 'study' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
               }`}
             >
               {mode === 'study' ? '学习新卡' : '复习记忆'}
             </span>
-            <h3 className="font-bold text-slate-900">{deck.name}</h3>
+            <h3 className="font-semibold text-slate-900 text-lg">{deck.name}</h3>
             {queue && !isDone && (
-              <span className="text-xs text-slate-500 ml-2">
-                {index + 1} / {queue.cards.length}
+              <span className="text-sm text-slate-500 ml-2">
+                第 {index + 1} / {queue.cards.length} 张
               </span>
             )}
           </div>
@@ -112,27 +109,29 @@ export function StudySessionModal({
               onFinished();
               onClose();
             }}
-            className="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500"
+            className="p-2 rounded-full hover:bg-slate-200/70 text-slate-500 transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 md:p-8 flex-1 overflow-y-auto flex flex-col justify-between min-h-[380px]">
+        <div className="p-8 md:p-10 flex-1 overflow-y-auto flex flex-col justify-between">
           {loading ? (
-            <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">加载卡片队列中...</div>
+            <div className="flex-1 flex items-center justify-center text-slate-500 text-base">
+              加载卡片队列中...
+            </div>
           ) : isDone ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
-              <CheckCircle2 className="w-14 h-14 text-emerald-500 mb-3" />
-              <h4 className="text-xl font-bold text-slate-900 mb-1">
+              <CheckCircle2 className="w-16 h-16 text-emerald-600 mb-4" />
+              <h4 className="text-2xl font-semibold text-slate-900 mb-2">
                 {queue?.limit_reached
                   ? `今日${mode === 'study' ? '学习' : '复习'}上限已达成`
                   : completedCount > 0
-                  ? '本轮记忆已完成！'
+                  ? '本轮记忆已完成'
                   : `暂无待${mode === 'study' ? '学习' : '复习'}的卡片`}
               </h4>
-              <p className="text-sm text-slate-500 mb-6">
+              <p className="text-sm text-slate-600 mb-8 max-w-md">
                 {completedCount > 0
                   ? `本次共完成了 ${completedCount} 张卡片。`
                   : queue?.limit_reached
@@ -142,11 +141,11 @@ export function StudySessionModal({
                   : '目前没有到期的复习卡片。'}
               </p>
 
-              <div className="flex flex-wrap gap-2 justify-center">
+              <div className="flex flex-wrap gap-3 justify-center">
                 {queue?.limit_reached && (
                   <button
                     onClick={() => loadQueue({ ignore_limit: true })}
-                    className="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-sm font-medium flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-full bg-[#E8F0FE] text-[#1967D2] hover:bg-blue-100 text-sm font-medium flex items-center gap-2 transition"
                   >
                     <Sparkles className="w-4 h-4" /> 突破每日上限继续
                   </button>
@@ -154,7 +153,7 @@ export function StudySessionModal({
                 {mode === 'review' && !queue?.limit_reached && (
                   <button
                     onClick={() => loadQueue({ ahead: true, ignore_limit: true })}
-                    className="px-4 py-2 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 text-sm font-medium flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-full bg-amber-50 text-amber-800 hover:bg-amber-100 text-sm font-medium flex items-center gap-2 transition"
                   >
                     <RotateCw className="w-4 h-4" /> 提前复习所有已学卡片
                   </button>
@@ -164,7 +163,7 @@ export function StudySessionModal({
                     onFinished();
                     onClose();
                   }}
-                  className="px-5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-sm font-medium"
+                  className="px-6 py-2.5 rounded-full bg-[#1A73E8] text-white hover:bg-[#1765CC] text-sm font-medium transition"
                 >
                   返回卡组
                 </button>
@@ -172,24 +171,22 @@ export function StudySessionModal({
             </div>
           ) : (
             <>
-              <div className="space-y-5">
+              <div className="space-y-6 my-auto">
                 {/* Front (卡头) */}
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
+                <div className="p-8 rounded-3xl bg-[#F8FAFD] border border-slate-200/80 text-center">
+                  <div className="text-xs font-medium text-slate-500 mb-3">
                     卡头 · {currentCard?.card_type}
                   </div>
-                  <div className="card-markdown text-xl font-semibold text-slate-900">
+                  <div className="card-markdown text-2xl md:text-3xl font-semibold text-slate-900">
                     <ReactMarkdown>{currentCard?.front ?? ''}</ReactMarkdown>
                   </div>
                 </div>
 
                 {/* Back (卡面) */}
                 {revealed && (
-                  <div className="p-6 rounded-2xl bg-indigo-50/50 border border-indigo-200/70 animate-fadeIn">
-                    <div className="text-[11px] uppercase tracking-wider text-indigo-500 font-semibold mb-2">
-                      卡面详细内容
-                    </div>
-                    <div className="card-markdown text-slate-800 text-sm md:text-base">
+                  <div className="p-8 rounded-3xl bg-white border border-blue-200 shadow-sm">
+                    <div className="text-xs font-medium text-[#1A73E8] mb-3">卡面详细内容</div>
+                    <div className="card-markdown text-base text-slate-800 leading-relaxed">
                       <ReactMarkdown>{currentCard?.back ?? ''}</ReactMarkdown>
                     </div>
                   </div>
@@ -201,26 +198,26 @@ export function StudySessionModal({
                 {!revealed ? (
                   <button
                     onClick={() => setRevealed(true)}
-                    className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition"
+                    className="w-full py-4 rounded-full bg-[#1A73E8] hover:bg-[#1765CC] text-white font-medium text-base flex items-center justify-center gap-2 shadow-sm transition"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye className="w-5 h-5" />
                     <span>显示卡面 (Space)</span>
                   </button>
                 ) : (
                   <div>
-                    <div className="text-xs text-slate-400 text-center mb-2.5">
+                    <div className="text-xs text-slate-500 text-center mb-3">
                       选择下次出现时间（固定间隔，按数字键 1-{queue?.deck.interval_options.length} 快捷选择）
                     </div>
-                    <div className="flex flex-wrap gap-2 justify-center">
+                    <div className="flex flex-wrap gap-2.5 justify-center">
                       {queue?.deck.interval_options.map((opt, idx) => (
                         <button
                           key={`${opt.label}-${idx}`}
                           disabled={submitting}
                           onClick={() => handleRate(opt.minutes)}
-                          className="flex-1 min-w-[96px] py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-slate-800 font-medium text-sm transition flex flex-col items-center"
+                          className="flex-1 min-w-[110px] py-3 px-4 rounded-2xl border border-slate-200 bg-white hover:border-[#1A73E8] hover:bg-[#E8F0FE]/60 text-slate-800 font-medium text-sm transition flex flex-col items-center"
                         >
                           <span>{opt.label}</span>
-                          <span className="text-[10px] text-slate-400 mt-0.5">[{idx + 1}]</span>
+                          <span className="text-xs text-slate-400 mt-0.5">[{idx + 1}]</span>
                         </button>
                       ))}
                     </div>
