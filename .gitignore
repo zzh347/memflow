@@ -34,6 +34,7 @@ __pycache__/
 *$py.class
 .venv/
 venv/
+zpure-agent/config.yaml
 zpure-agent/sessions/*.json
 
 # Logs
