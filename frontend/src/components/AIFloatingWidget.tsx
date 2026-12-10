@@ -367,7 +367,7 @@ export function AIFloatingWidget({ decks, activeDeckId, onImported }: AIFloating
 
       {/* Floating Interactive Drawer/Modal */}
       {open && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-3 md:p-6">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-3 md:p-6">
           <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-6xl h-[88vh] flex flex-col overflow-hidden border border-slate-200">
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFD]">

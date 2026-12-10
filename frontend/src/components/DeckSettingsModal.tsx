@@ -155,7 +155,7 @@ export function DeckSettingsModal({ deck, parentId, onClose, onSave }: DeckSetti
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
       <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFD]">
           <h3 className="font-semibold text-slate-900 text-lg">

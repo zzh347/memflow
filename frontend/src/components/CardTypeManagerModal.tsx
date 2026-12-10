@@ -94,7 +94,7 @@ export function CardTypeManagerModal({ cardTypes, onSaved, onClose }: CardTypeMa
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}

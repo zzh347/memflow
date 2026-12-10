@@ -85,7 +85,7 @@ export function StudySessionModal({
   const isDone = !loading && (!queue || index >= queue.cards.length);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 md:p-6">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4 md:p-6">
       <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-4xl h-[82vh] min-h-[540px] flex flex-col overflow-hidden border border-slate-200">
         {/* Header */}
         <div className="px-8 py-5 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFD]">

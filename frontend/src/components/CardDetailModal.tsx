@@ -13,7 +13,7 @@ export function CardDetailModal({ card, onClose, onEdit, onDelete }: CardDetailM
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
