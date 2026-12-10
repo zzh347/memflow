@@ -114,10 +114,7 @@ func (r *CardRepository) StatsByUser(userID uint) (map[uint]DeckCardStats, error
 	now := time.Now()
 	err := r.db.Model(&model.Card{}).
 		Select(
-			"deck_id",
-			"COUNT(*) AS total_count",
-			"SUM(CASE WHEN study_count = 0 THEN 1 ELSE 0 END) AS new_count",
-			"SUM(CASE WHEN study_count > 0 AND (next_review_at IS NULL OR next_review_at <= ?) THEN 1 ELSE 0 END) AS review_due_count",
+			"deck_id, COUNT(*) AS total_count, SUM(CASE WHEN study_count = 0 THEN 1 ELSE 0 END) AS new_count, SUM(CASE WHEN study_count > 0 AND (next_review_at IS NULL OR next_review_at <= ?) THEN 1 ELSE 0 END) AS review_due_count",
 			now,
 		).
 		Where("user_id = ?", userID).
