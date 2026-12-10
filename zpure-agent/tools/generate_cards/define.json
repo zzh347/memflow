@@ -1,0 +1,48 @@
+{
+    "tool-name": "generate_cards",
+    "description": "生成并校验结构化的 MemFlow 记忆卡片列表。当用户提供学习材料、英文段落、笔记或要求生成/修改/补充卡片时，必须调用此工具输出结构化卡片，以便前端渲染可勾选与批量导入的交互界面。",
+    "parameters": [
+        {
+            "name": "card_type",
+            "type": "string",
+            "explanation": "卡片类型，如 vocab（单词卡）、qa（问答题）、concept（知识点卡）、general（通用卡）"
+        },
+        {
+            "name": "summary",
+            "type": "string",
+            "explanation": "本次生成或调整卡片的简要说明"
+        },
+        {
+            "name": "cards",
+            "type": "array",
+            "explanation": "卡片数组，每个元素为对象 {\"front\": \"卡头/封面/单词或问题\", \"back\": \"卡面/详细内容/音标释义例句或解答\", \"card_type\": \"可选卡片类型\"}"
+        }
+    ],
+    "results": [
+        {
+            "name": "cards",
+            "type": "array",
+            "explanation": "校验并标准化后的卡片列表"
+        },
+        {
+            "name": "count",
+            "type": "number",
+            "explanation": "有效卡片数量"
+        },
+        {
+            "name": "card_type",
+            "type": "string",
+            "explanation": "卡片类型"
+        },
+        {
+            "name": "summary",
+            "type": "string",
+            "explanation": "生成说明"
+        },
+        {
+            "name": "error",
+            "type": "string",
+            "explanation": "错误信息（如果有）"
+        }
+    ]
+}

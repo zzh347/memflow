@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Clean Markdown styling inside flashcards */
+.card-markdown h1,
+.card-markdown h2,
+.card-markdown h3 {
+  @apply font-semibold text-slate-900 mt-2 mb-1;
+}
+.card-markdown p {
+  @apply my-1.5 leading-relaxed;
+}
+.card-markdown ul,
+.card-markdown ol {
+  @apply pl-5 my-1.5 list-disc;
+}
+.card-markdown code {
+  @apply bg-slate-100 text-indigo-700 px-1.5 py-0.5 rounded text-sm font-mono;
+}
+.card-markdown pre {
+  @apply bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto my-2 text-sm;
+}
+.card-markdown pre code {
+  @apply bg-transparent text-inherit p-0;
+}
+.card-markdown blockquote {
+  @apply border-l-4 border-indigo-300 pl-3 italic text-slate-600 my-2;
+}

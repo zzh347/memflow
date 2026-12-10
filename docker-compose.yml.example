@@ -1,0 +1,85 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: memflow-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${DB_NAME:-memflow}
+      MYSQL_USER: ${DB_USER:-memflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-memflow123}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - memflow-net
+
+  agent:
+    build:
+      context: ./zpure-agent
+      dockerfile: Dockerfile
+    container_name: memflow-agent
+    restart: unless-stopped
+    environment:
+      ZPURE_PORT: "5000"
+    volumes:
+      - ./agent_sessions:/app/sessions
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - memflow-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: memflow-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      agent:
+        condition: service_started
+    environment:
+      PORT: "8080"
+      GIN_MODE: release
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-memflow}
+      DB_PASSWORD: ${DB_PASSWORD:-memflow123}
+      DB_NAME: ${DB_NAME:-memflow}
+      JWT_SECRET: ${JWT_SECRET:-memflow-prod-secret-change-me}
+      AGENT_URL: http://agent:5000
+    networks:
+      - memflow-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: memflow-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${APP_PORT:-8088}:80"
+    networks:
+      - memflow-net
+
+volumes:
+  mysql_data:
+  agent_sessions:
+
+networks:
+  memflow-net:
+    driver: bridge
