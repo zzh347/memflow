@@ -47,6 +47,7 @@ func main() {
 		&model.Card{},
 		&model.StudyLog{},
 		&model.AISession{},
+		&model.CardType{},
 	); err != nil {
 		log.Fatalf("failed to migrate schema: %v", err)
 	}
@@ -55,6 +56,7 @@ func main() {
 	userRepo := repository.NewUserRepository(db)
 	deckRepo := repository.NewDeckRepository(db)
 	cardRepo := repository.NewCardRepository(db)
+	cardTypeRepo := repository.NewCardTypeRepository(db)
 	studyLogRepo := repository.NewStudyLogRepository(db)
 	aiSessionRepo := repository.NewAISessionRepository(db)
 
@@ -62,16 +64,18 @@ func main() {
 	authService := service.NewAuthService(userRepo, cfg.JWTSecret)
 	deckService := service.NewDeckService(deckRepo, cardRepo, studyLogRepo)
 	cardService := service.NewCardService(cardRepo, deckRepo, studyLogRepo, deckService)
+	cardTypeService := service.NewCardTypeService(cardTypeRepo)
 	statsService := service.NewStatsService(deckRepo, cardRepo, studyLogRepo)
 	aiService := service.NewAIService(cfg.AgentURL, aiSessionRepo)
 
 	// Handlers
 	r := router.Setup(cfg.JWTSecret, router.Handlers{
-		Health: handler.NewHealthHandler(db, aiService),
-		Auth:   handler.NewAuthHandler(authService),
-		Deck:   handler.NewDeckHandler(deckService, statsService),
-		Card:   handler.NewCardHandler(cardService),
-		AI:     handler.NewAIHandler(aiService),
+		Health:   handler.NewHealthHandler(db, aiService),
+		Auth:     handler.NewAuthHandler(authService),
+		Deck:     handler.NewDeckHandler(deckService, statsService),
+		Card:     handler.NewCardHandler(cardService),
+		CardType: handler.NewCardTypeHandler(cardTypeService),
+		AI:       handler.NewAIHandler(aiService),
 	})
 
 	log.Printf("MemFlow Backend listening on :%s", cfg.Port)

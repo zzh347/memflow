@@ -1,46 +1,33 @@
 import React, { useState } from 'react';
 import { Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { api } from '../api/client';
+import type { CardTypeItem } from '../types';
 
-export interface CustomCardType {
-  id: string;
+interface EditableCardType {
+  id: number; // positive = persisted in DB, negative = newly added locally
   name: string;
   prompt: string;
 }
 
-export const DEFAULT_CARD_TYPES: CustomCardType[] = [
-  {
-    id: 'vocab',
-    name: '单词卡',
-    prompt: '请生成单词记忆卡片：front 放英文单词或词组，back 使用 Markdown 包含音标、词性、中文释义以及 1~2 句地道双语例句。',
-  },
-  {
-    id: 'concept',
-    name: '知识点卡',
-    prompt: '请生成知识点记忆卡片：front 放核心概念或术语名称，back 使用 Markdown 条理清晰地列出核心原理、关键要点与典型示例。',
-  },
-  {
-    id: 'qa',
-    name: '问答题',
-    prompt: '请生成问答记忆卡片：front 放一个具体、有思考价值的问题，back 放完整、准确的解答与要点解析。',
-  },
-];
-
 interface CardTypeManagerModalProps {
-  cardTypes: CustomCardType[];
-  onSave: (types: CustomCardType[]) => void;
+  cardTypes: CardTypeItem[];
+  onSaved: (types: CardTypeItem[]) => void;
   onClose: () => void;
 }
 
-export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeManagerModalProps) {
-  const [items, setItems] = useState<CustomCardType[]>(() =>
-    cardTypes.map((t) => ({ ...t }))
+export function CardTypeManagerModal({ cardTypes, onSaved, onClose }: CardTypeManagerModalProps) {
+  const [items, setItems] = useState<EditableCardType[]>(() =>
+    cardTypes.map((t) => ({ id: t.id, name: t.name, prompt: t.prompt }))
   );
+  const [deletedIds, setDeletedIds] = useState<number[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const handleAdd = () => {
     setItems((prev) => [
       ...prev,
       {
-        id: `custom_${Date.now()}`,
+        id: -Date.now(),
         name: '新卡片类型',
         prompt: '请说明 front（卡头）和 back（卡面）的具体格式与要求...',
       },
@@ -54,24 +41,54 @@ export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeMan
   };
 
   const handleDelete = (idx: number) => {
+    const target = items[idx];
+    if (target && target.id > 0) {
+      setDeletedIds((prev) => [...prev, target.id]);
+    }
     setItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleReset = () => {
-    setItems(DEFAULT_CARD_TYPES.map((t) => ({ ...t })));
+  const handleReset = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      const defaults = await api.resetCardTypes();
+      setItems(defaults.map((t) => ({ id: t.id, name: t.name, prompt: t.prompt })));
+      setDeletedIds([]);
+      onSaved(defaults);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '恢复默认失败');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = items
-      .map((t) => ({
-        ...t,
-        name: t.name.trim(),
-        prompt: t.prompt.trim(),
-      }))
-      .filter((t) => t.name !== '');
-    onSave(cleaned);
-    onClose();
+    setSaving(true);
+    setError('');
+    try {
+      for (const id of deletedIds) {
+        await api.deleteCardType(id);
+      }
+      for (const item of items) {
+        const name = item.name.trim();
+        const prompt = item.prompt.trim();
+        if (!name) continue;
+        if (item.id > 0) {
+          await api.updateCardType(item.id, name, prompt);
+        } else {
+          await api.createCardType(name, prompt);
+        }
+      }
+      const fresh = await api.listCardTypes();
+      onSaved(fresh);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '保存失败');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -87,7 +104,7 @@ export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeMan
           <div>
             <h3 className="font-semibold text-slate-900 text-lg">管理卡片类型与提示词</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              选中某个类型后，每次发送对话都会自动附带对应的格式提示词（「自由格式」不附带）
+              数据同步保存在你的账号中；选中某个类型后，每次发送对话都会附带对应的格式提示词
             </p>
           </div>
           <button
@@ -100,6 +117,12 @@ export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeMan
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+          {error && (
+            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+              {error}
+            </div>
+          )}
+
           {items.length === 0 ? (
             <div className="py-10 text-center text-slate-400 text-sm">
               暂无自定义卡片类型，点击下方「添加卡片类型」或「恢复默认」。
@@ -154,6 +177,7 @@ export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeMan
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={saving}
                 onClick={handleAdd}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E8F0FE] text-[#1967D2] hover:bg-blue-100 text-xs font-medium transition"
               >
@@ -161,6 +185,7 @@ export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeMan
               </button>
               <button
                 type="button"
+                disabled={saving}
                 onClick={handleReset}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-medium transition"
               >
@@ -178,9 +203,10 @@ export function CardTypeManagerModal({ cardTypes, onSave, onClose }: CardTypeMan
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-[#1A73E8] hover:bg-[#1765CC] text-white text-sm font-medium transition"
+                disabled={saving}
+                className="px-5 py-2 rounded-full bg-[#1A73E8] hover:bg-[#1765CC] disabled:opacity-60 text-white text-sm font-medium transition"
               >
-                保存配置
+                {saving ? '保存中...' : '保存配置'}
               </button>
             </div>
           </div>

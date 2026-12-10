@@ -2,6 +2,7 @@ import type {
   AIChatResponse,
   AISessionItem,
   Card,
+  CardTypeItem,
   DeckNode,
   GeneratedCard,
   IntervalOption,
@@ -169,6 +170,27 @@ export const api = {
     }),
   retryAI: (sessionId: string) =>
     request<AIChatResponse>(`/ai/sessions/${sessionId}/retry`, {
+      method: 'POST',
+    }),
+
+  // Card Types
+  listCardTypes: () => request<CardTypeItem[]>('/card-types'),
+  createCardType: (name: string, prompt: string) =>
+    request<CardTypeItem>('/card-types', {
+      method: 'POST',
+      body: JSON.stringify({ name, prompt }),
+    }),
+  updateCardType: (id: number, name: string, prompt: string) =>
+    request<CardTypeItem>(`/card-types/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ name, prompt }),
+    }),
+  deleteCardType: (id: number) =>
+    request<{ deleted: number }>(`/card-types/${id}`, {
+      method: 'DELETE',
+    }),
+  resetCardTypes: () =>
+    request<CardTypeItem[]>('/card-types/reset', {
       method: 'POST',
     }),
 };

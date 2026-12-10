@@ -15,14 +15,8 @@ import {
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { api } from '../api/client';
-import {
-  CardTypeManagerModal,
-  DEFAULT_CARD_TYPES,
-  type CustomCardType,
-} from './CardTypeManagerModal';
-import type { AgentMessage, DeckNode, GeneratedCard } from '../types';
-
-const CARD_TYPES_STORAGE_KEY = 'memflow_card_types_v1';
+import { CardTypeManagerModal } from './CardTypeManagerModal';
+import type { AgentMessage, CardTypeItem, DeckNode, GeneratedCard } from '../types';
 
 interface AIFloatingWidgetProps {
   decks: DeckNode[];
@@ -62,18 +56,6 @@ function flattenDecks(nodes: DeckNode[], prefix = ''): FlatDeckOption[] {
     }
   }
   return result;
-}
-
-function loadCardTypes(): CustomCardType[] {
-  try {
-    const raw = localStorage.getItem(CARD_TYPES_STORAGE_KEY);
-    if (!raw) return DEFAULT_CARD_TYPES;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    // ignore storage errors
-  }
-  return DEFAULT_CARD_TYPES;
 }
 
 function parseAIMessageParts(content: string, msgIndex: number): MessagePart[] {
@@ -146,12 +128,9 @@ export function AIFloatingWidget({ decks, activeDeckId, onImported }: AIFloating
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AgentMessage[]>([]);
 
-  // Card types management
-  const [cardTypes, setCardTypes] = useState<CustomCardType[]>(loadCardTypes);
-  const [selectedTypeId, setSelectedTypeId] = useState<string>(() => {
-    const initial = loadCardTypes();
-    return initial[0]?.id ?? 'free';
-  });
+  // Card types management (backed by MySQL via API)
+  const [cardTypes, setCardTypes] = useState<CardTypeItem[]>([]);
+  const [selectedTypeId, setSelectedTypeId] = useState<number | 'free'>('free');
   const [typeManagerOpen, setTypeManagerOpen] = useState(false);
 
   // Tool block selection & raw text toggles
@@ -169,6 +148,22 @@ export function AIFloatingWidget({ decks, activeDeckId, onImported }: AIFloating
   const effectiveDeckId =
     targetDeckId !== '' ? Number(targetDeckId) : activeDeckId ?? flatDecks[0]?.id ?? 0;
 
+  // Load user's card types from backend
+  useEffect(() => {
+    api
+      .listCardTypes()
+      .then((list) => {
+        setCardTypes(list);
+        setSelectedTypeId((prev) => {
+          if (prev === 'free' && list.length > 0) return list[0].id;
+          return prev;
+        });
+      })
+      .catch(() => {
+        // ignore on initial load
+      });
+  }, []);
+
   // Keep selectedTypeId valid if cardTypes change
   useEffect(() => {
     if (selectedTypeId !== 'free' && !cardTypes.some((t) => t.id === selectedTypeId)) {
@@ -176,9 +171,8 @@ export function AIFloatingWidget({ decks, activeDeckId, onImported }: AIFloating
     }
   }, [cardTypes, selectedTypeId]);
 
-  const handleSaveCardTypes = (next: CustomCardType[]) => {
+  const handleSavedCardTypes = (next: CardTypeItem[]) => {
     setCardTypes(next);
-    localStorage.setItem(CARD_TYPES_STORAGE_KEY, JSON.stringify(next));
   };
 
   // Parse all visible messages (user + ai) and collect all tool blocks
@@ -715,7 +709,7 @@ export function AIFloatingWidget({ decks, activeDeckId, onImported }: AIFloating
       {typeManagerOpen && (
         <CardTypeManagerModal
           cardTypes={cardTypes}
-          onSave={handleSaveCardTypes}
+          onSaved={handleSavedCardTypes}
           onClose={() => setTypeManagerOpen(false)}
         />
       )}

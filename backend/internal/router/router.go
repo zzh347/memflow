@@ -8,11 +8,12 @@ import (
 )
 
 type Handlers struct {
-	Health *handler.HealthHandler
-	Auth   *handler.AuthHandler
-	Deck   *handler.DeckHandler
-	Card   *handler.CardHandler
-	AI     *handler.AIHandler
+	Health   *handler.HealthHandler
+	Auth     *handler.AuthHandler
+	Deck     *handler.DeckHandler
+	Card     *handler.CardHandler
+	CardType *handler.CardTypeHandler
+	AI       *handler.AIHandler
 }
 
 func Setup(jwtSecret string, h Handlers) *gin.Engine {
@@ -50,6 +51,12 @@ func Setup(jwtSecret string, h Handlers) *gin.Engine {
 			protected.PUT("/cards/:id", h.Card.Update)
 			protected.DELETE("/cards/:id", h.Card.Delete)
 			protected.POST("/cards/:id/rate", h.Card.Rate)
+
+			protected.GET("/card-types", h.CardType.List)
+			protected.POST("/card-types", h.CardType.Create)
+			protected.PUT("/card-types/:id", h.CardType.Update)
+			protected.DELETE("/card-types/:id", h.CardType.Delete)
+			protected.POST("/card-types/reset", h.CardType.Reset)
 
 			protected.POST("/ai/sessions", h.AI.CreateSession)
 			protected.GET("/ai/sessions", h.AI.ListSessions)

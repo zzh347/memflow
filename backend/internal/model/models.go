@@ -104,3 +104,13 @@ type AISession struct {
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
+
+// CardType stores a user's custom flashcard template type and AI prompt.
+type CardType struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	UserID    uint      `gorm:"index;not null" json:"user_id"`
+	Name      string    `gorm:"size:64;not null" json:"name"`
+	Prompt    string    `gorm:"type:text;not null" json:"prompt"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}

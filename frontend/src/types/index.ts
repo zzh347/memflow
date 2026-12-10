@@ -103,3 +103,12 @@ export interface AISessionItem {
   title: string;
   created_at: string;
 }
+
+export interface CardTypeItem {
+  id: number;
+  user_id: number;
+  name: string;
+  prompt: string;
+  created_at: string;
+  updated_at: string;
+}
