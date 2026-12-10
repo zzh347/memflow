@@ -172,20 +172,16 @@ export function StudySessionModal({
           ) : (
             <>
               <div className="space-y-6 my-auto">
-                {/* Front (卡头) */}
+                {/* Front */}
                 <div className="p-8 rounded-3xl bg-[#F8FAFD] border border-slate-200/80 text-center">
-                  <div className="text-xs font-medium text-slate-500 mb-3">
-                    卡头 · {currentCard?.card_type}
-                  </div>
                   <div className="card-markdown text-2xl md:text-3xl font-semibold text-slate-900">
                     <ReactMarkdown>{currentCard?.front ?? ''}</ReactMarkdown>
                   </div>
                 </div>
 
-                {/* Back (卡面) */}
+                {/* Back */}
                 {revealed && (
                   <div className="p-8 rounded-3xl bg-white border border-blue-200 shadow-sm">
-                    <div className="text-xs font-medium text-[#1A73E8] mb-3">卡面详细内容</div>
                     <div className="card-markdown text-base text-slate-800 leading-relaxed">
                       <ReactMarkdown>{currentCard?.back ?? ''}</ReactMarkdown>
                     </div>

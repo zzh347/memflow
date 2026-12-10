@@ -357,51 +357,48 @@ function Workspace() {
                       <div
                         key={card.id}
                         onClick={() => setDetailCard(card)}
-                        className={`group rounded-2xl border border-slate-200/90 hover:border-[#1A73E8]/60 hover:shadow-sm bg-[#F8FAFD]/70 hover:bg-white cursor-pointer transition p-4 flex flex-col justify-between ${
-                          viewMode === 'list' ? 'sm:flex-row sm:items-center sm:gap-4' : 'min-h-[112px]'
+                        className={`group rounded-2xl border border-slate-200/90 hover:border-[#1A73E8]/60 hover:shadow-sm bg-[#F8FAFD]/70 hover:bg-white cursor-pointer transition px-4 py-3 flex flex-col justify-between ${
+                          viewMode === 'list' ? 'sm:flex-row sm:items-center sm:gap-4' : 'min-h-[88px]'
                         }`}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                card.study_count === 0
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-amber-50 text-amber-700'
-                              }`}
-                            >
-                              {card.study_count === 0 ? '新卡' : `已学 ${card.study_count} 次`}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs">
-                              {card.card_type}
-                            </span>
-                          </div>
-
-                          <div className="font-semibold text-slate-900 text-sm line-clamp-2 leading-snug">
+                        <div className="min-w-0 flex-1 flex items-center justify-center py-1">
+                          <div className="font-semibold text-slate-900 text-sm text-center line-clamp-2 leading-snug w-full">
                             {card.front}
                           </div>
                         </div>
 
                         <div
                           onClick={(e) => e.stopPropagation()}
-                          className={`flex items-center justify-end gap-1 ${
-                            viewMode === 'list' ? 'shrink-0' : 'pt-2 mt-2 border-t border-slate-100/80'
+                          className={`flex items-center justify-between gap-2 ${
+                            viewMode === 'list' ? 'shrink-0 sm:gap-3' : 'pt-2 mt-1 border-t border-slate-100/80'
                           }`}
                         >
-                          <button
-                            onClick={() => setCardModal({ open: true, card })}
-                            className="p-1.5 rounded-full text-slate-400 hover:text-[#1A73E8] hover:bg-[#E8F0FE] transition"
-                            title="编辑卡片"
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                              card.study_count === 0
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-amber-50 text-amber-700'
+                            }`}
                           >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteCard(card)}
-                            className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                            title="删除卡片"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            {card.study_count === 0 ? '新卡' : `已学 ${card.study_count} 次`}
+                          </span>
+
+                          <div className="flex items-center gap-0.5">
+                            <button
+                              onClick={() => setCardModal({ open: true, card })}
+                              className="p-1.5 rounded-full text-slate-400 hover:text-[#1A73E8] hover:bg-[#E8F0FE] transition"
+                              title="编辑卡片"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteCard(card)}
+                              className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                              title="删除卡片"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}

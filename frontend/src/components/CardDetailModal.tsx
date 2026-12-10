@@ -31,9 +31,6 @@ export function CardDetailModal({ card, onClose, onEdit, onDelete }: CardDetailM
             >
               {card.study_count === 0 ? '未学新卡' : `已学习 ${card.study_count} 次`}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs">
-              {card.card_type}
-            </span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -69,14 +66,12 @@ export function CardDetailModal({ card, onClose, onEdit, onDelete }: CardDetailM
         {/* Body */}
         <div className="p-6 md:p-8 overflow-y-auto space-y-5">
           <div className="p-5 rounded-2xl bg-[#F8FAFD] border border-slate-200/80">
-            <div className="text-xs font-medium text-slate-500 mb-2">卡头</div>
             <div className="card-markdown text-lg font-semibold text-slate-900">
               <ReactMarkdown>{card.front}</ReactMarkdown>
             </div>
           </div>
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80">
-            <div className="text-xs font-medium text-[#1A73E8] mb-2">卡面详细内容</div>
             <div className="card-markdown text-sm md:text-base text-slate-800 leading-relaxed">
               <ReactMarkdown>{card.back}</ReactMarkdown>
             </div>
