@@ -357,8 +357,8 @@ function Workspace() {
                       <div
                         key={card.id}
                         onClick={() => setDetailCard(card)}
-                        className={`group rounded-2xl border border-slate-200/90 hover:border-[#1A73E8]/50 hover:shadow-sm bg-[#F8FAFD]/60 hover:bg-white cursor-pointer transition p-4 flex flex-col justify-between ${
-                          viewMode === 'list' ? 'sm:flex-row sm:items-center sm:gap-4' : 'h-44'
+                        className={`group rounded-2xl border border-slate-200/90 hover:border-[#1A73E8]/60 hover:shadow-sm bg-[#F8FAFD]/70 hover:bg-white cursor-pointer transition p-4 flex flex-col justify-between ${
+                          viewMode === 'list' ? 'sm:flex-row sm:items-center sm:gap-4' : 'min-h-[112px]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -377,39 +377,31 @@ function Workspace() {
                             </span>
                           </div>
 
-                          <div className="font-semibold text-slate-900 text-sm line-clamp-1 mb-1.5">
+                          <div className="font-semibold text-slate-900 text-sm line-clamp-2 leading-snug">
                             {card.front}
                           </div>
-                          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                            {card.back}
-                          </p>
                         </div>
 
                         <div
                           onClick={(e) => e.stopPropagation()}
-                          className={`flex items-center justify-between pt-2.5 mt-2 border-t border-slate-100 ${
-                            viewMode === 'list' ? 'sm:border-t-0 sm:pt-0 sm:mt-0 shrink-0 gap-2' : ''
+                          className={`flex items-center justify-end gap-1 ${
+                            viewMode === 'list' ? 'shrink-0' : 'pt-2 mt-2 border-t border-slate-100/80'
                           }`}
                         >
-                          <span className="text-xs text-slate-400">
-                            {viewMode === 'grid' && '点击查看详情'}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => setCardModal({ open: true, card })}
-                              className="p-1.5 rounded-full text-slate-400 hover:text-[#1A73E8] hover:bg-[#E8F0FE] transition"
-                              title="编辑卡片"
-                            >
-                              <Edit3 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteCard(card)}
-                              className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                              title="删除卡片"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
+                          <button
+                            onClick={() => setCardModal({ open: true, card })}
+                            className="p-1.5 rounded-full text-slate-400 hover:text-[#1A73E8] hover:bg-[#E8F0FE] transition"
+                            title="编辑卡片"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteCard(card)}
+                            className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                            title="删除卡片"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
                     ))}
