@@ -30,8 +30,8 @@ export function StudySessionModal({
       try {
         const res =
           mode === 'study'
-            ? await api.getStudyQueue(deck.id, opts)
-            : await api.getReviewQueue(deck.id, opts);
+            ? await api.getStudyQueue(deck.id, { include_children: true, ...opts })
+            : await api.getReviewQueue(deck.id, { include_children: true, ...opts });
         setQueue(res);
         setIndex(0);
         setRevealed(false);

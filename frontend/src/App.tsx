@@ -81,6 +81,7 @@ function Workspace() {
       return;
     }
     const list = await api.listCards(selectedDeckId, {
+      include_children: true,
       search,
       status: statusFilter,
     });

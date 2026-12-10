@@ -31,6 +31,9 @@ func TestBuildDeckTreeAndDescendants(t *testing.T) {
 	if tree[0].TodayNewDone != 3 {
 		t.Fatalf("expected root TodayNewDone=3, got %d", tree[0].TodayNewDone)
 	}
+	if tree[0].TotalCount != 40 || tree[0].NewCount != 19 || tree[0].ReviewDueCount != 7 {
+		t.Fatalf("expected rolled-up counts (40, 19, 7), got (%d, %d, %d)", tree[0].TotalCount, tree[0].NewCount, tree[0].ReviewDueCount)
+	}
 
 	desc := CollectDescendantIDs(decks, 1)
 	if len(desc) != 3 {

@@ -312,7 +312,19 @@ func BuildDeckTree(
 		}
 		roots = append(roots, node)
 	}
+	for _, root := range roots {
+		rollupDeckCounts(root)
+	}
 	return roots
+}
+
+func rollupDeckCounts(node *DeckNode) {
+	for _, child := range node.Children {
+		rollupDeckCounts(child)
+		node.TotalCount += child.TotalCount
+		node.NewCount += child.NewCount
+		node.ReviewDueCount += child.ReviewDueCount
+	}
 }
 
 // CollectDescendantIDs performs BFS over flat decks to gather deckID and all its descendants.
