@@ -38,6 +38,7 @@ func Setup(jwtSecret string, h Handlers) *gin.Engine {
 			protected.GET("/stats/overview", h.Deck.StatsOverview)
 
 			protected.GET("/decks", h.Deck.Tree)
+			protected.GET("/decks/defaults", h.Deck.GetDefaults)
 			protected.POST("/decks", h.Deck.Create)
 			protected.PUT("/decks/:id", h.Deck.Update)
 			protected.DELETE("/decks/:id", h.Deck.Delete)

@@ -19,6 +19,8 @@ type DeckNode struct {
 	DailyNewLimit    int                    `json:"daily_new_limit"`
 	DailyReviewLimit int                    `json:"daily_review_limit"`
 	SortOrder        string                 `json:"sort_order"`
+	StudySortOrder   string                 `json:"study_sort_order"`
+	ReviewSortOrder  string                 `json:"review_sort_order"`
 	IntervalOptions  []model.IntervalOption `json:"interval_options"`
 	TotalCount       int64                  `json:"total_count"`
 	NewCount         int64                  `json:"new_count"`
@@ -36,24 +38,30 @@ type DeckInput struct {
 	DailyNewLimit    *int                   `json:"daily_new_limit"`
 	DailyReviewLimit *int                   `json:"daily_review_limit"`
 	SortOrder        string                 `json:"sort_order"`
+	StudySortOrder   string                 `json:"study_sort_order"`
+	ReviewSortOrder  string                 `json:"review_sort_order"`
 	IntervalOptions  []model.IntervalOption `json:"interval_options"`
+	SaveAsDefault    bool                   `json:"save_as_default"`
 }
 
 type DeckService struct {
 	deckRepo     *repository.DeckRepository
 	cardRepo     *repository.CardRepository
 	studyLogRepo *repository.StudyLogRepository
+	userRepo     *repository.UserRepository
 }
 
 func NewDeckService(
 	deckRepo *repository.DeckRepository,
 	cardRepo *repository.CardRepository,
 	studyLogRepo *repository.StudyLogRepository,
+	userRepo *repository.UserRepository,
 ) *DeckService {
 	return &DeckService{
 		deckRepo:     deckRepo,
 		cardRepo:     cardRepo,
 		studyLogRepo: studyLogRepo,
+		userRepo:     userRepo,
 	}
 }
 
@@ -68,16 +76,35 @@ func (s *DeckService) Create(userID uint, input DeckInput) (*DeckNode, error) {
 		}
 	}
 
-	dailyNew := 20
+	userDefaults, _ := s.GetDefaultSettings(userID)
+
+	dailyNew := userDefaults.DailyNewLimit
 	if input.DailyNewLimit != nil && *input.DailyNewLimit > 0 {
 		dailyNew = *input.DailyNewLimit
 	}
-	dailyReview := 50
+	dailyReview := userDefaults.DailyReviewLimit
 	if input.DailyReviewLimit != nil && *input.DailyReviewLimit > 0 {
 		dailyReview = *input.DailyReviewLimit
 	}
-	sortOrder := normalizeSortOrder(input.SortOrder)
-	opts := normalizeIntervalOptions(input.IntervalOptions)
+
+	studySort := userDefaults.StudySortOrder
+	if input.StudySortOrder != "" {
+		studySort = normalizeStudySortOrder(input.StudySortOrder)
+	} else if input.SortOrder != "" {
+		studySort = normalizeStudySortOrder(input.SortOrder)
+	}
+
+	reviewSort := userDefaults.ReviewSortOrder
+	if input.ReviewSortOrder != "" {
+		reviewSort = normalizeReviewSortOrder(input.ReviewSortOrder)
+	} else if input.SortOrder != "" {
+		reviewSort = normalizeReviewSortOrder(input.SortOrder)
+	}
+
+	opts := userDefaults.IntervalOptions
+	if len(input.IntervalOptions) > 0 {
+		opts = normalizeIntervalOptions(input.IntervalOptions)
+	}
 	optsJSON, _ := json.Marshal(opts)
 
 	deck := &model.Deck{
@@ -87,11 +114,22 @@ func (s *DeckService) Create(userID uint, input DeckInput) (*DeckNode, error) {
 		Description:      strings.TrimSpace(input.Description),
 		DailyNewLimit:    dailyNew,
 		DailyReviewLimit: dailyReview,
-		SortOrder:        sortOrder,
+		SortOrder:        studySort,
+		StudySortOrder:   studySort,
+		ReviewSortOrder:  reviewSort,
 		IntervalOptions:  string(optsJSON),
 	}
 	if err := s.deckRepo.Create(deck); err != nil {
 		return nil, err
+	}
+	if input.SaveAsDefault {
+		_ = s.SaveDefaultSettings(userID, model.UserDefaultDeckSettings{
+			DailyNewLimit:    dailyNew,
+			DailyReviewLimit: dailyReview,
+			StudySortOrder:   studySort,
+			ReviewSortOrder:  reviewSort,
+			IntervalOptions:  opts,
+		})
 	}
 	return deckToNode(deck), nil
 }
@@ -131,7 +169,13 @@ func (s *DeckService) Update(userID, deckID uint, input DeckInput) (*DeckNode, e
 		deck.DailyReviewLimit = *input.DailyReviewLimit
 	}
 	if input.SortOrder != "" {
-		deck.SortOrder = normalizeSortOrder(input.SortOrder)
+		deck.SortOrder = normalizeStudySortOrder(input.SortOrder)
+	}
+	if input.StudySortOrder != "" {
+		deck.StudySortOrder = normalizeStudySortOrder(input.StudySortOrder)
+	}
+	if input.ReviewSortOrder != "" {
+		deck.ReviewSortOrder = normalizeReviewSortOrder(input.ReviewSortOrder)
 	}
 	if len(input.IntervalOptions) > 0 {
 		opts := normalizeIntervalOptions(input.IntervalOptions)
@@ -142,7 +186,49 @@ func (s *DeckService) Update(userID, deckID uint, input DeckInput) (*DeckNode, e
 	if err := s.deckRepo.Update(deck); err != nil {
 		return nil, err
 	}
+	if input.SaveAsDefault {
+		_ = s.SaveDefaultSettings(userID, model.UserDefaultDeckSettings{
+			DailyNewLimit:    deck.DailyNewLimit,
+			DailyReviewLimit: deck.DailyReviewLimit,
+			StudySortOrder:   deck.EffectiveStudySortOrder(),
+			ReviewSortOrder:  deck.EffectiveReviewSortOrder(),
+			IntervalOptions:  deck.ParseIntervalOptions(),
+		})
+	}
 	return deckToNode(deck), nil
+}
+
+func (s *DeckService) GetDefaultSettings(userID uint) (model.UserDefaultDeckSettings, error) {
+	if s.userRepo == nil {
+		var u model.User
+		return u.ParseDefaultDeckSettings(), nil
+	}
+	user, err := s.userRepo.FindByID(userID)
+	if err != nil {
+		var u model.User
+		return u.ParseDefaultDeckSettings(), err
+	}
+	return user.ParseDefaultDeckSettings(), nil
+}
+
+func (s *DeckService) SaveDefaultSettings(userID uint, cfg model.UserDefaultDeckSettings) error {
+	if s.userRepo == nil {
+		return nil
+	}
+	if cfg.DailyNewLimit <= 0 {
+		cfg.DailyNewLimit = 20
+	}
+	if cfg.DailyReviewLimit <= 0 {
+		cfg.DailyReviewLimit = 50
+	}
+	cfg.StudySortOrder = normalizeStudySortOrder(cfg.StudySortOrder)
+	cfg.ReviewSortOrder = normalizeReviewSortOrder(cfg.ReviewSortOrder)
+	cfg.IntervalOptions = normalizeIntervalOptions(cfg.IntervalOptions)
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		return err
+	}
+	return s.userRepo.UpdateDefaultDeckSettings(userID, string(raw))
 }
 
 func (s *DeckService) Delete(userID, deckID uint) error {
@@ -260,19 +346,30 @@ func deckToNode(d *model.Deck) *DeckNode {
 		Description:      d.Description,
 		DailyNewLimit:    d.DailyNewLimit,
 		DailyReviewLimit: d.DailyReviewLimit,
-		SortOrder:        d.SortOrder,
+		SortOrder:        d.EffectiveStudySortOrder(),
+		StudySortOrder:   d.EffectiveStudySortOrder(),
+		ReviewSortOrder:  d.EffectiveReviewSortOrder(),
 		IntervalOptions:  d.ParseIntervalOptions(),
 		Children:         make([]*DeckNode, 0),
 		CreatedAt:        d.CreatedAt,
 	}
 }
 
-func normalizeSortOrder(s string) string {
+func normalizeStudySortOrder(s string) string {
 	switch s {
 	case model.SortCreatedDesc, model.SortCreatedAsc, model.SortRandom, model.SortStudyCountDesc, model.SortStudyCountAsc:
 		return s
 	default:
 		return model.SortCreatedDesc
+	}
+}
+
+func normalizeReviewSortOrder(s string) string {
+	switch s {
+	case model.SortCreatedDesc, model.SortCreatedAsc, model.SortRandom, model.SortStudyCountDesc, model.SortStudyCountAsc, model.SortLastStudiedDesc, model.SortLastStudiedAsc:
+		return s
+	default:
+		return model.SortLastStudiedAsc
 	}
 }
 

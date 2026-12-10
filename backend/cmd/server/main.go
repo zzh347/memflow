@@ -62,7 +62,7 @@ func main() {
 
 	// Services
 	authService := service.NewAuthService(userRepo, cfg.JWTSecret)
-	deckService := service.NewDeckService(deckRepo, cardRepo, studyLogRepo)
+	deckService := service.NewDeckService(deckRepo, cardRepo, studyLogRepo, userRepo)
 	cardService := service.NewCardService(cardRepo, deckRepo, studyLogRepo, deckService)
 	cardTypeService := service.NewCardTypeService(cardTypeRepo)
 	statsService := service.NewStatsService(deckRepo, cardRepo, studyLogRepo)

@@ -87,3 +87,13 @@ func (h *DeckHandler) StatsOverview(c *gin.Context) {
 	}
 	response.OK(c, stats)
 }
+
+func (h *DeckHandler) GetDefaults(c *gin.Context) {
+	userID := middleware.GetUserID(c)
+	cfg, err := h.deckService.GetDefaultSettings(userID)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.OK(c, cfg)
+}

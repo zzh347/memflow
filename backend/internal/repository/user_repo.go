@@ -41,3 +41,9 @@ func (r *UserRepository) ExistsByUsernameOrEmail(username, email string) (bool, 
 	}
 	return count > 0, nil
 }
+
+func (r *UserRepository) UpdateDefaultDeckSettings(userID uint, settingsJSON string) error {
+	return r.db.Model(&model.User{}).
+		Where("id = ?", userID).
+		Update("default_deck_settings", settingsJSON).Error
+}

@@ -176,8 +176,10 @@ func (s *CardService) GetQueue(userID, deckID uint, mode string, includeChildren
 	}
 
 	dailyLimit := deck.DailyNewLimit
+	sortOrder := deck.EffectiveStudySortOrder()
 	if mode == "review" {
 		dailyLimit = deck.DailyReviewLimit
+		sortOrder = deck.EffectiveReviewSortOrder()
 	}
 
 	todayStr := time.Now().Format("2006-01-02")
@@ -200,7 +202,7 @@ func (s *CardService) GetQueue(userID, deckID uint, mode string, includeChildren
 		if ignoreLimit {
 			fetchLimit = 100
 		}
-		cards, err = s.cardRepo.GetQueue(userID, deckIDs, mode, deck.SortOrder, fetchLimit, includeAhead)
+		cards, err = s.cardRepo.GetQueue(userID, deckIDs, mode, sortOrder, fetchLimit, includeAhead)
 		if err != nil {
 			return nil, err
 		}

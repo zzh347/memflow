@@ -15,7 +15,9 @@ export type SortOrder =
   | 'created_asc'
   | 'random'
   | 'study_count_desc'
-  | 'study_count_asc';
+  | 'study_count_asc'
+  | 'last_studied_desc'
+  | 'last_studied_asc';
 
 export interface DeckNode {
   id: number;
@@ -26,6 +28,8 @@ export interface DeckNode {
   daily_new_limit: number;
   daily_review_limit: number;
   sort_order: SortOrder;
+  study_sort_order: SortOrder;
+  review_sort_order: SortOrder;
   interval_options: IntervalOption[];
   total_count: number;
   new_count: number;
@@ -102,6 +106,14 @@ export interface AISessionItem {
   agent_session_id: string;
   title: string;
   created_at: string;
+}
+
+export interface UserDefaultDeckSettings {
+  daily_new_limit: number;
+  daily_review_limit: number;
+  study_sort_order: SortOrder;
+  review_sort_order: SortOrder;
+  interval_options: IntervalOption[];
 }
 
 export interface CardTypeItem {

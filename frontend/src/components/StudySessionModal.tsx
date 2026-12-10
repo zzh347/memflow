@@ -115,8 +115,8 @@ export function StudySessionModal({
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-8 md:p-10 flex-1 overflow-y-auto flex flex-col justify-between">
+        {/* Scrollable Body */}
+        <div className="p-8 md:p-10 flex-1 overflow-y-auto flex flex-col">
           {loading ? (
             <div className="flex-1 flex items-center justify-center text-slate-500 text-base">
               加载卡片队列中...
@@ -170,59 +170,59 @@ export function StudySessionModal({
               </div>
             </div>
           ) : (
-            <>
-              <div className="space-y-6 my-auto">
-                {/* Front */}
-                <div className="p-8 rounded-3xl bg-[#F8FAFD] border border-slate-200/80 text-center">
-                  <div className="card-markdown text-2xl md:text-3xl font-semibold text-slate-900">
-                    <ReactMarkdown>{currentCard?.front ?? ''}</ReactMarkdown>
+            <div className="space-y-6 my-auto">
+              {/* Front */}
+              <div className="p-8 rounded-3xl bg-[#F8FAFD] border border-slate-200/80 text-center">
+                <div className="card-markdown text-2xl md:text-3xl font-semibold text-slate-900">
+                  <ReactMarkdown>{currentCard?.front ?? ''}</ReactMarkdown>
+                </div>
+              </div>
+
+              {/* Back */}
+              {revealed && (
+                <div className="p-8 rounded-3xl bg-white border border-blue-200 shadow-sm">
+                  <div className="card-markdown text-base text-slate-800 leading-relaxed">
+                    <ReactMarkdown>{currentCard?.back ?? ''}</ReactMarkdown>
                   </div>
                 </div>
-
-                {/* Back */}
-                {revealed && (
-                  <div className="p-8 rounded-3xl bg-white border border-blue-200 shadow-sm">
-                    <div className="card-markdown text-base text-slate-800 leading-relaxed">
-                      <ReactMarkdown>{currentCard?.back ?? ''}</ReactMarkdown>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Action Footer */}
-              <div className="pt-6 mt-6 border-t border-slate-100">
-                {!revealed ? (
-                  <button
-                    onClick={() => setRevealed(true)}
-                    className="w-full py-4 rounded-full bg-[#1A73E8] hover:bg-[#1765CC] text-white font-medium text-base flex items-center justify-center gap-2 shadow-sm transition"
-                  >
-                    <Eye className="w-5 h-5" />
-                    <span>显示卡面 (Space)</span>
-                  </button>
-                ) : (
-                  <div>
-                    <div className="text-xs text-slate-500 text-center mb-3">
-                      选择下次出现时间（固定间隔，按数字键 1-{queue?.deck.interval_options.length} 快捷选择）
-                    </div>
-                    <div className="flex flex-wrap gap-2.5 justify-center">
-                      {queue?.deck.interval_options.map((opt, idx) => (
-                        <button
-                          key={`${opt.label}-${idx}`}
-                          disabled={submitting}
-                          onClick={() => handleRate(opt.minutes)}
-                          className="flex-1 min-w-[110px] py-3 px-4 rounded-2xl border border-slate-200 bg-white hover:border-[#1A73E8] hover:bg-[#E8F0FE]/60 text-slate-800 font-medium text-sm transition flex flex-col items-center"
-                        >
-                          <span>{opt.label}</span>
-                          <span className="text-xs text-slate-400 mt-0.5">[{idx + 1}]</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
+              )}
+            </div>
           )}
         </div>
+
+        {/* Fixed Action Footer */}
+        {!loading && !isDone && (
+          <div className="px-8 py-5 border-t border-slate-100 bg-[#F8FAFD] shrink-0">
+            {!revealed ? (
+              <button
+                onClick={() => setRevealed(true)}
+                className="w-full py-3.5 rounded-full bg-[#1A73E8] hover:bg-[#1765CC] text-white font-medium text-base flex items-center justify-center gap-2 shadow-sm transition"
+              >
+                <Eye className="w-5 h-5" />
+                <span>显示卡面 (Space)</span>
+              </button>
+            ) : (
+              <div>
+                <div className="text-xs text-slate-500 text-center mb-2.5">
+                  选择下次出现时间（按数字键 1-{queue?.deck.interval_options.length} 快捷选择）
+                </div>
+                <div className="flex flex-wrap gap-2.5 justify-center">
+                  {queue?.deck.interval_options.map((opt, idx) => (
+                    <button
+                      key={`${opt.label}-${idx}`}
+                      disabled={submitting}
+                      onClick={() => handleRate(opt.minutes)}
+                      className="flex-1 min-w-[104px] py-2.5 px-4 rounded-2xl border border-slate-200 bg-white hover:border-[#1A73E8] hover:bg-[#E8F0FE]/60 text-slate-800 font-medium text-sm transition flex flex-col items-center"
+                    >
+                      <span>{opt.label}</span>
+                      <span className="text-xs text-slate-400 mt-0.5">[{idx + 1}]</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

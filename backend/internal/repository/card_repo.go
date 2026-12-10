@@ -94,6 +94,10 @@ func (r *CardRepository) GetQueue(userID uint, deckIDs []uint, mode, sortOrder s
 		query = query.Order("study_count DESC, created_at DESC")
 	case model.SortStudyCountAsc:
 		query = query.Order("study_count ASC, created_at ASC")
+	case model.SortLastStudiedDesc:
+		query = query.Order("last_studied_at DESC, created_at DESC")
+	case model.SortLastStudiedAsc:
+		query = query.Order("last_studied_at ASC, created_at ASC")
 	default:
 		query = query.Order("created_at DESC")
 	}

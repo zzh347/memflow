@@ -10,6 +10,7 @@ import type {
   QueueResponse,
   SortOrder,
   User,
+  UserDefaultDeckSettings,
 } from '../types';
 
 const TOKEN_KEY = 'memflow_token';
@@ -70,14 +71,17 @@ export const api = {
 
   // Decks
   getDeckTree: () => request<DeckNode[]>('/decks'),
+  getDeckDefaults: () => request<UserDefaultDeckSettings>('/decks/defaults'),
   createDeck: (data: {
     name: string;
     description?: string;
     parent_id?: number | null;
     daily_new_limit?: number;
     daily_review_limit?: number;
-    sort_order?: SortOrder;
+    study_sort_order?: SortOrder;
+    review_sort_order?: SortOrder;
     interval_options?: IntervalOption[];
+    save_as_default?: boolean;
   }) =>
     request<DeckNode>('/decks', {
       method: 'POST',
@@ -91,8 +95,10 @@ export const api = {
       parent_id?: number | null;
       daily_new_limit?: number;
       daily_review_limit?: number;
-      sort_order?: SortOrder;
+      study_sort_order?: SortOrder;
+      review_sort_order?: SortOrder;
       interval_options?: IntervalOption[];
+      save_as_default?: boolean;
     }
   ) =>
     request<DeckNode>(`/decks/${id}`, {
